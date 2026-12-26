@@ -1,0 +1,50 @@
+{
+  "updatedAt": "2026-12-27",
+  "note": "示範基準利率，實際優惠與名額請以各銀行官方 App 為準。",
+  "banks": [
+    {
+      "id": "elebank",
+      "name": "ELE Bank（天星銀行）",
+      "type": "digital",
+      "product": "港元新資金定期參考",
+      "term": "3m",
+      "baseRate": 0.025,
+      "promoRate": 0.036,
+      "capAmount": 300000,
+      "isNewFund": true
+    },
+    {
+      "id": "elebank",
+      "name": "ELE Bank（天星銀行）",
+      "type": "digital",
+      "product": "港元活期分層計息參考",
+      "term": "demand",
+      "baseRate": 0.005,
+      "promoRate": 0.028,
+      "capAmount": 200000,
+      "isNewFund": true
+    },
+    {
+      "id": "welab",
+      "name": "WeLab Bank 匯立銀行",
+      "type": "digital",
+      "product": "GoSave 2.0 港元定存參考",
+      "term": "6m",
+      "baseRate": 0.0345,
+      "promoRate": 0.0345,
+      "capAmount": null,
+      "isNewFund": false
+    },
+    {
+      "id": "hsbc",
+      "name": "HSBC 滙豐（基準對照）",
+      "type": "traditional",
+      "product": "一般港元定存基準",
+      "term": "3m",
+      "baseRate": 0.028,
+      "promoRate": 0.028,
+      "capAmount": null,
+      "isNewFund": false
+    }
+  ]
+}
