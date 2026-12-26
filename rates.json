@@ -184,7 +184,7 @@
       "type": "digital",
       "product": "港元活期（基本+任務最高3.5%參考）",
       "term": "demand",
-      "baseRate": 0.00001,
+      "baseRate": 1e-05,
       "promoRate": 0.035,
       "capAmount": 1000000,
       "isNewFund": false
