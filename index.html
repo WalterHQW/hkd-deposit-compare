@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>港元存款利息比較計算機｜香港數字銀行與傳統銀行實收利息試算</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #0f4c81;
+      --primary-light: #e8f1f9;
+      --accent: #0d9488;
+      --accent-soft: #e6f7f5;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --radius: 14px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0b3a63 0%, #0f4c81 60%, #1565a8 100%);
+      color: #fff;
+      padding: 24px 16px 36px;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 0.9rem;
+      opacity: 0.88;
+    }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 0.78rem;
+    }
+
+    .meta-pill {
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+    }
+
+    .panel {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      margin-top: -22px;
+      border: 1px solid var(--border);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-prefix {
+      position: absolute;
+      left: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 11px 12px 11px 52px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input[type="number"]:focus {
+      border-color: var(--primary);
+    }
+
+    .quick-amounts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      color: #374151;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip-btn:hover, .chip-btn.active {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .segmented {
+      display: flex;
+      background: #f3f4f6;
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+      overflow-x: auto;
+    }
+
+    .seg-btn {
+      flex: 1;
+      white-space: nowrap;
+      border: none;
+      background: transparent;
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #4b5563;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .seg-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .summary-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0 10px;
+      padding: 12px 14px;
+      background: var(--accent-soft);
+      border: 1px solid #99f6e4;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      color: #115e59;
+    }
+
+    .summary-strip strong {
+      font-size: 1rem;
+      color: #0f766e;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .bank-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border);
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      transition: border-color 0.15s;
+    }
+
+    .bank-card.top-pick {
+      border-color: var(--accent);
+      box-shadow: 0 6px 18px rgba(13, 148, 136, 0.1);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .bank-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .rank-badge {
+      background: #e5e7eb;
+      color: #374151;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .rank-badge.rank-1 {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .bank-name {
+      font-size: 1.04rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .tag {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .tag.trad {
+      background: #f3f4f6;
+      color: #4b5563;
+    }
+
+    .tag.perk {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .product-name {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .interest-box {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .interest-amount {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.2;
+    }
+
+    .interest-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .detail-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.8rem;
+      color: #4b5563;
+    }
+
+    .diff-plus {
+      color: #0f766e;
+      font-weight: 700;
+    }
+
+    .referral-toggle {
+      margin-top: 10px;
+      width: 100%;
+      background: #fffbeb;
+      border: 1px dashed #f59e0b;
+      color: #92400e;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .referral-panel {
+      display: none;
+      margin-top: 8px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.82rem;
+    }
+
+    .referral-panel.open {
+      display: block;
+    }
+
+    .ref-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .code-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-copy {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    footer {
+      margin-top: 24px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.6;
+      padding: 14px;
+      background: #fff;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 99;
+    }
+
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <h1>港元存款利息自動比較</h1>
+    <p>自動扣減分層上限，計算真實到期總利息（HK$）</p>
+    <div class="meta-bar">
+      <span class="meta-pill" id="updatedAtBadge">利率日期：載入中…</span>
+      <span class="meta-pill">香港數字銀行 / 傳統銀行對照</span>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="panel">
+    <div class="grid-2">
+      <div>
+        <label class="field-label" for="amountInput">預計存款本金（HK$）</label>
+        <div class="input-wrap">
+          <span class="input-prefix">HK$</span>
+          <input type="number" id="amountInput" value="100000" min="1000" step="1000" inputmode="numeric" />
+        </div>
+        <div class="quick-amounts">
+          <button type="button" class="chip-btn" data-amt="20000">2萬</button>
+          <button type="button" class="chip-btn" data-amt="50000">5萬</button>
+          <button type="button" class="chip-btn active" data-amt="100000">10萬</button>
+          <button type="button" class="chip-btn" data-amt="300000">30萬</button>
+          <button type="button" class="chip-btn" data-amt="500000">50萬</button>
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label">資金類別</label>
+        <div class="segmented" id="fundTypeSeg">
+          <button type="button" class="seg-btn active" data-fund="new">新資金 / 新客</button>
+          <button type="button" class="seg-btn" data-fund="all">全部方案（含現有）</button>
+        </div>
+
+        <label class="field-label" style="margin-top: 12px;">存期篩選</label>
+        <div class="segmented" id="termSeg">
+          <button type="button" class="seg-btn" data-term="demand">活期</button>
+          <button type="button" class="seg-btn" data-term="1m">1個月</button>
+          <button type="button" class="seg-btn active" data-term="3m">3個月</button>
+          <button type="button" class="seg-btn" data-term="6m">6個月</button>
+          <button type="button" class="seg-btn" data-term="12m">12個月</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="summary-strip" id="summaryStrip">
+    <span>正在計算最佳方案…</span>
+  </div>
+
+  <section class="list" id="bankList"></section>
+
+  <footer>
+    <strong>免責與推廣揭露：</strong>本頁面為個人整理之港元存款試算工具，預設利率與計算結果僅供參考，實際年利率、分層上限、最低起存額及名額均以各銀行官方 App 最新公布為準。部分銀行區塊附有個人推薦計畫（Referral）邀請碼或連結，透過該連結開戶雙方可能獲得銀行提供之獎賞，不構成任何投資或理財建議。
+  </footer>
+</main>
+
+<div class="toast" id="toast">已複製邀請碼</div>
+
+<script>
+  /**
+   * 推薦碼集中設定區（日後新增或更換邀請碼只需修改這裡）
+   */
+  const REFERRAL_CONFIG = {
+    elebank: {
+      code: "33KDNA",
+      url: "https://app.elebank.com/airstarbank-h5/mgmInvitee?invite=eyJjIjoiMzNLRE5BIiwicyI6MTc5NjA5NzYwMDAwMCwiZSI6MTc5ODczMjc5OTAwMH0",
+      perk: "使用專屬邀請連結或輸入邀請碼 33KDNA 開戶，可享新客迎新獎賞（實際條款以 App 內顯示為準）。",
+      featured: true
+    },
+    za: {
+      code: "ZA_YOURCODE",
+      url: "",
+      perk: "預留位置：可填入你的 ZA Bank 邀請碼，新客開戶完成指定任務可享加息券。",
+      featured: false
+    },
+    mox: {
+      code: "MOX_YOURCODE",
+      url: "",
+      perk: "預留位置：可填入你的 Mox Bank 邀請碼。",
+      featured: false
+    },
+    welab: {
+      code: "WELAB_YOURCODE",
+      url: "",
+      perk: "預留位置：可填入你的 WeLab Bank 邀請碼。",
+      featured: false
+    }
+  };
+
+  /**
+   * 預設示範利率資料（若同目錄存在 rates.json，會自動優先載入覆蓋）
+   */
+  const DEFAULT_DATA = {
+    updatedAt: "2026-12-27（示範基準）",
+    banks: [
+      {
+        id: "elebank",
+        name: "ELE Bank（天星銀行）",
+        type: "digital",
+        product: "港元新資金定期／活期參考",
+        term: "3m",
+        baseRate: 0.025,
+        promoRate: 0.036,
+        capAmount: 300000,
+        isNewFund: true
+      },
+      {
+        id: "elebank",
+        name: "ELE Bank（天星銀行）",
+        type: "digital",
+        product: "港元活期存款參考（分層計息）",
+        term: "demand",
+        baseRate: 0.005,
+        promoRate: 0.028,
+        capAmount: 200000,
+        isNewFund: true
+      },
+      {
+        id: "za",
+        name: "ZA Bank 眾安銀行",
+        type: "digital",
+        product: "港元定存參考（搭配加息券示例）",
+        term: "3m",
+        baseRate: 0.028,
+        promoRate: 0.035,
+        capAmount: 500000,
+        isNewFund: true
+      },
+      {
+        id: "mox",
+        name: "Mox Bank",
+        type: "digital",
+        product: "Mox 港元定期參考",
+        term: "3m",
+        baseRate: 0.027,
+        promoRate: 0.033,
+        capAmount: 250000,
+        isNewFund: true
+      },
+      {
+        id: "welab",
+        name: "WeLab Bank 匯立銀行",
+        type: "digital",
+        product: "GoSave 2.0 港元定存參考",
+        term: "3m",
+        baseRate: 0.029,
+        promoRate: 0.029,
+        capAmount: null,
+        isNewFund: false
+      },
+      {
+        id: "welab",
+        name: "WeLab Bank 匯立銀行",
+        type: "digital",
+        product: "GoSave 2.0 港元定存參考",
+        term: "6m",
+        baseRate: 0.0345,
+        promoRate: 0.0345,
+        capAmount: null,
+        isNewFund: false
+      },
+      {
+        id: "welab",
+        name: "WeLab Bank 匯立銀行",
+        type: "digital",
+        product: "GoSave 2.0 港元定存參考",
+        term: "12m",
+        baseRate: 0.035,
+        promoRate: 0.035,
+        capAmount: null,
+        isNewFund: false
+      },
+      {
+        id: "livi",
+        name: "livi bank",
+        type: "digital",
+        product: "港元活期分層計息參考",
+        term: "demand",
+        baseRate: 0.004,
+        promoRate: 0.020,
+        capAmount: 50000,
+        isNewFund: false
+      },
+      {
+        id: "hsbc",
+        name: "HSBC 滙豐（基準對照）",
+        type: "traditional",
+        product: "一般港元定存基準",
+        term: "3m",
+        baseRate: 0.028,
+        promoRate: 0.028,
+        capAmount: null,
+        isNewFund: false
+      },
+      {
+        id: "hsbc",
+        name: "HSBC 滙豐（基準對照）",
+        type: "traditional",
+        product: "一般港元定存基準",
+        term: "6m",
+        baseRate: 0.029,
+        promoRate: 0.029,
+        capAmount: null,
+        isNewFund: false
+      },
+      {
+        id: "hsbc",
+        name: "HSBC 滙豐（基準對照）",
+        type: "traditional",
+        product: "一般港元定存基準",
+        term: "12m",
+        baseRate: 0.028,
+        promoRate: 0.028,
+        capAmount: null,
+        isNewFund: false
+      },
+      {
+        id: "hsbc",
+        name: "HSBC 滙豐（基準對照）",
+        type: "traditional",
+        product: "一般港元活期儲蓄",
+        term: "demand",
+        baseRate: 0.0025,
+        promoRate: 0.0025,
+        capAmount: null,
+        isNewFund: false
+      },
+      {
+        id: "bochk",
+        name: "中銀香港（基準對照）",
+        type: "traditional",
+        product: "一般港元1個月定存基準",
+        term: "1m",
+        baseRate: 0.024,
+        promoRate: 0.024,
+        capAmount: null,
+        isNewFund: false
+      },
+      {
+        id: "elebank",
+        name: "ELE Bank（天星銀行）",
+        type: "digital",
+        product: "港元1個月新資金定存參考",
+        term: "1m",
+        baseRate: 0.020,
+        promoRate: 0.032,
+        capAmount: 300000,
+        isNewFund: true
+      },
+      {
+        id: "elebank",
+        name: "ELE Bank（天星銀行）",
+        type: "digital",
+        product: "港元6個月新資金定存參考",
+        term: "6m",
+        baseRate: 0.028,
+        promoRate: 0.0355,
+        capAmount: 300000,
+        isNewFund: true
+      },
+      {
+        id: "elebank",
+        name: "ELE Bank（天星銀行）",
+        type: "digital",
+        product: "港元12個月新資金定存參考",
+        term: "12m",
+        baseRate: 0.029,
+        promoRate: 0.036,
+        capAmount: 300000,
+        isNewFund: true
+      }
+    ]
+  };
+
+  const TERM_DAYS = {
+    demand: 365, // 活期以年化 1 年估算展示
+    "1m": 30,
+    "3m": 91,
+    "6m": 182,
+    "12m": 365
+  };
+
+  const TERM_LABELS = {
+    demand: "活期（以1年估算）",
+    "1m": "1個月（約30日）",
+    "3m": "3個月（約91日）",
+    "6m": "6個月（約182日）",
+    "12m": "12個月（365日）"
+  };
+
+  let appData = DEFAULT_DATA;
+  let state = {
+    amount: 100000,
+    fund: "new",
+    term: "3m"
+  };
+
+  function calcInterest(amount, item) {
+    const days = TERM_DAYS[item.term] || 91;
+    const cap = item.capAmount && item.capAmount > 0 ? item.capAmount : amount;
+    const promoPart = Math.min(amount, cap);
+    const basePart = Math.max(0, amount - cap);
+    const total = (promoPart * item.promoRate + basePart * item.baseRate) * (days / 365);
+    const effectiveApr = amount > 0 ? (total / amount) * (365 / days) : 0;
+    return { total, effectiveApr, promoPart, basePart };
+  }
+
+  function formatHKD(num) {
+    return "HK$" + Math.round(num).toLocaleString("en-HK");
+  }
+
+  function formatPct(num) {
+    return (num * 100).toFixed(2) + "%";
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove("show"), 1800);
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(() => showToast("已複製：" + text)).catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); showToast("已複製：" + text); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  function render() {
+    document.getElementById("updatedAtBadge").textContent = "利率日期：" + (appData.updatedAt || "未註明");
+
+    let items = appData.banks.filter(b => b.term === state.term);
+    if (state.fund === "new") {
+      items = items.filter(b => b.isNewFund || b.type === "traditional");
+    }
+
+    const computed = items.map(item => {
+      const res = calcInterest(state.amount, item);
+      return { ...item, ...res };
+    }).sort((a, b) => b.total - a.total);
+
+    const tradBaseline = computed.find(c => c.type === "traditional");
+    const baseTotal = tradBaseline ? tradBaseline.total : (computed.length ? computed[computed.length - 1].total : 0);
+
+    const summaryEl = document.getElementById("summaryStrip");
+    if (computed.length > 0) {
+      const best = computed[0];
+      const diff = Math.max(0, best.total - baseTotal);
+      summaryEl.innerHTML = `
+        <span>存款 <strong>${formatHKD(state.amount)}</strong>｜${TERM_LABELS[state.term]}</span>
+        <span>最高實收：<strong>${best.name} ${formatHKD(best.total)}</strong>${diff > 0 ? `（比基準多賺 ${formatHKD(diff)}）` : ""}</span>
+      `;
+    } else {
+      summaryEl.innerHTML = `<span>此存期暫無資料，請切換其他存期。</span>`;
+    }
+
+    const listEl = document.getElementById("bankList");
+    listEl.innerHTML = computed.map((item, idx) => {
+      const ref = REFERRAL_CONFIG[item.id];
+      const hasRealRef = ref && (ref.url || (ref.code && !ref.code.includes("YOURCODE")));
+      const diff = item.total - baseTotal;
+      const capText = item.capAmount
+        ? `高息上限 ${formatHKD(item.capAmount)}（超出按 ${formatPct(item.baseRate)} 計）`
+        : "無高息金額上限";
+
+      return `
+        <article class="bank-card ${idx === 0 ? "top-pick" : ""}">
+          <div class="card-top">
+            <div>
+              <div class="bank-title-row">
+                <span class="rank-badge ${idx === 0 ? "rank-1" : ""}">#${idx + 1}</span>
+                <h2 class="bank-name">${item.name}</h2>
+                <span class="tag ${item.type === "traditional" ? "trad" : ""}">${item.type === "digital" ? "數字銀行" : "傳統銀行"}</span>
+                ${hasRealRef ? `<span class="tag perk">含推薦獎賞</span>` : ""}
+              </div>
+              <div class="product-name">${item.product}</div>
+            </div>
+            <div class="interest-box">
+              <div class="interest-amount">${formatHKD(item.total)}</div>
+              <div class="interest-sub">實際年利率 ${formatPct(item.effectiveApr)}</div>
+            </div>
+          </div>
+
+          <div class="detail-row">
+            <span>最高年利率 ${formatPct(item.promoRate)} ｜ ${capText}</span>
+            <span>${diff > 0 ? `<span class="diff-plus">比基準多賺 ${formatHKD(diff)}</span>` : "基準對照"}</span>
+          </div>
+
+          ${hasRealRef ? `
+            <button type="button" class="referral-toggle" onclick="toggleRef('${item.id}-${idx}')">
+              <span>🎁 新客開戶專屬推薦優惠（點開領取）</span>
+              <span>▾</span>
+            </button>
+            <div class="referral-panel ${ref.featured ? "open" : ""}" id="ref-${item.id}-${idx}">
+              <div>${ref.perk}</div>
+              <div class="ref-actions">
+                <span class="code-box">邀請碼：${ref.code}</span>
+                <button type="button" class="btn btn-copy" onclick="copyText('${ref.code}')">複製邀請碼</button>
+                ${ref.url ? `<a class="btn btn-primary" href="${ref.url}" target="_blank" rel="noopener noreferrer">前往開戶 →</a>` : ""}
+              </div>
+            </div>
+          ` : ""}
+        </article>
+      `;
+    }).join("");
+  }
+
+  window.toggleRef = function(id) {
+    const el = document.getElementById("ref-" + id);
+    if (el) el.classList.toggle("open");
+  };
+
+  window.copyText = copyText;
+
+  // Bind controls
+  const amountInput = document.getElementById("amountInput");
+  amountInput.addEventListener("input", () => {
+    const v = Number(amountInput.value);
+    if (v >= 0) {
+      state.amount = v;
+      document.querySelectorAll(".chip-btn").forEach(b => {
+        b.classList.toggle("active", Number(b.dataset.amt) === v);
+      });
+      render();
+    }
+  });
+
+  document.querySelectorAll(".chip-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const amt = Number(btn.dataset.amt);
+      amountInput.value = amt;
+      state.amount = amt;
+      document.querySelectorAll(".chip-btn").forEach(b => b.classList.toggle("active", b === btn));
+      render();
+    });
+  });
+
+  document.querySelectorAll("#fundTypeSeg .seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.fund = btn.dataset.fund;
+      document.querySelectorAll("#fundTypeSeg .seg-btn").forEach(b => b.classList.toggle("active", b === btn));
+      render();
+    });
+  });
+
+  document.querySelectorAll("#termSeg .seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.term = btn.dataset.term;
+      document.querySelectorAll("#termSeg .seg-btn").forEach(b => b.classList.toggle("active", b === btn));
+      render();
+    });
+  });
+
+  // 嘗試讀取同目錄的 rates.json，失敗則維持 DEFAULT_DATA
+  fetch("./rates.json", { cache: "no-store" })
+    .then(r => r.ok ? r.json() : null)
+    .then(json => {
+      if (json && Array.isArray(json.banks) && json.banks.length > 0) {
+        appData = json;
+      }
+      render();
+    })
+    .catch(() => render());
+</script>
+</body>
+</html>
